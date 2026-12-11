@@ -1,0 +1,8 @@
+services:
+  resume-matcher:
+    volumes:
+      - type: bind
+        source: ./apps/backend/data
+        target: /app/backend/data
+        bind:
+          create_host_path: false
