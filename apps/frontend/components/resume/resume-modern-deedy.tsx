@@ -47,8 +47,8 @@ const joinMeta = (...parts: (string | undefined)[]) => parts.filter(Boolean).joi
  * Modern Deedy
  *
  * Dense one-page, single-column layout set in Lato: a centred regular-weight name over a
- * single " | " separated contact line, light grey uppercase section headings with no
- * rule, and compact one-line entry headers (bold caps name, small uppercase role, right-aligned
+ * single " | " separated contact line, grey section headings with no
+ * rule, and compact one-line entry headers (bold primary label, smaller secondary label, right-aligned
  * place and dates). Everything is real DOM text, so the PDF text layer reads in order.
  *
  * Section order: Determined by sectionMeta ordering.
@@ -114,7 +114,7 @@ export const ResumeModernDeedy: React.FC<ResumeModernDeedyProps> = ({
     />
   );
 
-  /** COMPANY | Role on the left; "Place | Dates" on the right. */
+  /** Primary | Secondary on the left; "Place | Dates" on the right. */
   const renderEntryHeader = (
     primary?: string,
     secondary?: string,
@@ -176,7 +176,7 @@ export const ResumeModernDeedy: React.FC<ResumeModernDeedyProps> = ({
                   {...resumeItem(exp.description)}
                   className={baseStyles['resume-item']}
                 >
-                  {renderEntryHeader(exp.company, exp.title, exp.location, exp.years)}
+                  {renderEntryHeader(exp.title || exp.company, exp.title ? exp.company : undefined, exp.location, exp.years)}
                   {renderBullets(exp.description, exp.descriptionStyles)}
                 </div>
               ))}
