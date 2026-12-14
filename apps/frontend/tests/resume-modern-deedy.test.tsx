@@ -103,10 +103,10 @@ describe('ResumeModernDeedy', () => {
     expect(contact?.textContent).toContain(' | linkedin.com/in/sarahchen | ');
   });
 
-  it('puts company, role, place and dates on one header line in reading order', () => {
+  it('puts role, company, place and dates on one header line in reading order', () => {
     const { container } = render(<ResumeModernDeedy data={data} />);
     expect(text(container)).toContain(
-      'Fernway Payments | Senior Software Engineer' + 'San Francisco, CA | Jul 2024 - Present'
+      'Senior Software Engineer | Fernway Payments' + 'San Francisco, CA | Jul 2024 - Present'
     );
   });
 
@@ -244,9 +244,9 @@ describe('modern-deedy.module.css', () => {
     'utf8'
   ).replace(/\/\*[\s\S]*?\*\//g, '');
 
-  it('fakes small caps with uppercase instead of font small caps', () => {
+  it('preserves natural capitalization without font small caps', () => {
     expect(css).not.toMatch(/small-caps|smcp|font-feature-settings|font-variant-caps/);
-    expect(css).toMatch(/\.smallCaps\s*\{[^}]*text-transform:\s*uppercase/);
+    expect(css).toMatch(/\.smallCaps\s*\{[^}]*text-transform:\s*none/);
   });
 
   it('does not reserve extra header space or hide pipe separators for a photo', () => {
