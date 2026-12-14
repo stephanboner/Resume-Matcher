@@ -6,7 +6,7 @@
 
   Minimal modern sans layout. Single-typeface design: all text inherits --body-font
   (sans by default), so the Body Font control drives the whole template. Large
-  understated gray UPPERCASE section headers, single-line entries.
+  understated gray section headers, single-line entries.
 */
 
 .container {
@@ -50,12 +50,12 @@
   padding: 0 0.4em;
 }
 
-/* Large, understated, gray uppercase header with a thin rule. */
+/* Large, understated, gray header with a thin rule. */
 .sectionTitle {
   font-family: var(--header-font);
   font-size: calc(var(--font-size-base) * var(--section-header-scale) * 1.15);
   font-weight: 600;
-  text-transform: uppercase;
+  text-transform: none;
   letter-spacing: 0.12em;
   color: var(--resume-text-tertiary);
   border-bottom: 1px solid var(--resume-border-secondary);
@@ -73,7 +73,7 @@
 }
 
 .entryRole {
-  font-variant: small-caps;
+  font-variant: normal;
   letter-spacing: 0.02em;
   color: var(--resume-text-tertiary);
 }
