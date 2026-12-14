@@ -775,7 +775,14 @@
     "jobDescriptionPlaceholder": "Collez la fiche de poste ici...",
     "promptLabel": "Intensité de personnalisation",
     "promptDescription": "Choisissez dans quelle mesure aligner votre CV sur la fiche de poste.",
+    "createCopy": "Créer une copie",
+    "copyJobDescriptionHint": "Facultatif. Ajoutez une offre d’emploi pour la lier à la copie.",
+    "copyFailed": "Impossible de créer la copie du CV. Réessayez.",
     "promptOptions": {
+      "copy": {
+        "label": "Copy",
+        "description": "Crée une copie modifiable avec toutes les puces, sans IA."
+      },
       "nudge": {
         "label": "Ajustement léger",
         "description": "Modifications minimales pour mieux aligner l'expérience existante."

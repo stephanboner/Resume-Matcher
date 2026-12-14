@@ -114,6 +114,7 @@ from app.services.parser import (
     restore_dates_from_markdown,
 )
 from app.services.progress import progress_events, tracked_progress
+from app.services.queue_worker import extract_job_details
 from app.services.refiner import (
     _extract_all_text,
     analyze_keyword_gaps,
@@ -1316,9 +1317,12 @@ async def improve_resume_preview_endpoint(
     if not job:
         raise HTTPException(status_code=404, detail="Job description not found")
 
+    prompt_id = request.prompt_id or _get_default_prompt_id()
+    if prompt_id == "copy":
+        raise HTTPException(status_code=400, detail="Use the copy endpoint for Copy mode.")
+
     _validate_ai_sources(resume, job)
     language = get_content_language()
-    prompt_id = request.prompt_id or _get_default_prompt_id()
 
     detail = "Failed to preview resume. Please try again."
     with tracked_progress(request.progress_id, "load_job_keywords") as progress:
@@ -2080,6 +2084,18 @@ async def execute_tailoring_pipeline(
     if not job:
         raise HTTPException(status_code=404, detail="Job description not found")
 
+    effective_prompt_id = prompt_id or _get_default_prompt_id()
+    if effective_prompt_id == "copy":
+        request_id = str(uuid4())
+        saved = await _save_resume_copy(resume, job, request_id)
+        return (
+            saved,
+            saved["processed_data"],
+            [],
+            request_id,
+            {"original_content": resume["content"], "improved_text": saved["content"]},
+        )
+
     feature_config = _load_config()
     enable_cover_letter = feature_config.get("enable_cover_letter", False)
     enable_outreach = feature_config.get("enable_outreach_message", False)
@@ -2098,7 +2114,6 @@ async def execute_tailoring_pipeline(
         or job
     )
 
-    effective_prompt_id = prompt_id or _get_default_prompt_id()
     original_resume_data = _get_original_resume_data(resume)
     response_warnings: list[str] = []
     allow_appended_rows = False
@@ -2831,11 +2846,77 @@ _MAX_TITLE_LENGTH = 80
 _COPY_SUFFIX = " (Copy)"
 
 
-def _copy_title(resume: dict[str, Any]) -> str:
-    """Title for a duplicated resume, capped at the 80 chars the title endpoint allows."""
+def _copy_title(resume: dict[str, Any], job: dict[str, Any] | None = None) -> str:
+    """Name a CV copy after the linked job when its details are available."""
+    if job is not None:
+        role = " ".join(str(job.get("role") or "").split())
+        company = " ".join(str(job.get("company") or "").split())
+        if not role or not company:
+            details = extract_job_details(job["content"])
+            role = role or details["role"]
+            company = company or details["company"]
+        if role and company and role.casefold() != company.casefold():
+            separator = " @ "
+            if len(role) + len(separator) + len(company) > _MAX_TITLE_LENGTH:
+                company = company[: _MAX_TITLE_LENGTH // 2].rstrip()
+                role = role[: _MAX_TITLE_LENGTH - len(separator) - len(company)].rstrip()
+            return f"{role}{separator}{company}"
+        if role or company:
+            return (role or company)[:_MAX_TITLE_LENGTH].rstrip()
+
     base = (resume.get("title") or resume.get("filename") or "Resume").strip()
     base = base[: _MAX_TITLE_LENGTH - len(_COPY_SUFFIX)].rstrip()
     return f"{base}{_COPY_SUFFIX}"
+
+
+async def _save_resume_copy(
+    source: dict[str, Any], job: dict[str, Any] | None, request_id: str
+) -> dict[str, Any]:
+    data = _get_original_resume_data(source)
+    if source.get("processing_status") != "ready" or not data:
+        raise HTTPException(status_code=409, detail="Only ready resumes can be copied.")
+
+    return await db.create_tailored_resume(
+        request_id=request_id,
+        original_resume_id=source["resume_id"],
+        job_id=job["job_id"] if job else None,
+        resume_fields={
+            "content": source["content"],
+            "content_type": source["content_type"],
+            "filename": source.get("filename"),
+            "original_markdown": source.get("original_markdown"),
+            "is_master": False,
+            "parent_id": source["resume_id"],
+            "processed_data": copy.deepcopy(data),
+            "processing_status": "ready",
+            "title": _copy_title(source, job),
+            "template_settings": copy.deepcopy(source.get("template_settings")),
+        },
+        improvements=[],
+    )
+
+
+@router.post("/{resume_id}/copy", response_model=DuplicateResumeResponse, status_code=201)
+async def copy_resume(
+    resume_id: str, job_id: str | None = None
+) -> DuplicateResumeResponse:
+    """Create an editable CV copy, optionally linked to a job."""
+    source = await db.get_resume(resume_id)
+    if source is None:
+        raise HTTPException(status_code=404, detail="Resume not found")
+    job = None
+    if job_id is not None:
+        job = await db.get_job(job_id)
+        if job is None:
+            raise HTTPException(status_code=404, detail="Job description not found")
+    saved = await _save_resume_copy(source, job, str(uuid4()))
+    return DuplicateResumeResponse(
+        resume_id=saved["resume_id"],
+        title=saved["title"],
+        is_master=False,
+        is_default_master=False,
+        parent_id=resume_id,
+    )
 
 
 @router.post(

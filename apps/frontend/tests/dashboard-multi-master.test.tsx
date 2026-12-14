@@ -452,7 +452,7 @@ describe('dashboard with several master resumes', () => {
       expect(tailorButton()).toBeDisabled();
     });
 
-    it('stays disabled when the LLM is not configured, even with a ready master', async () => {
+    it('opens the mode picker for a ready master without a configured LLM', async () => {
       api.llmConfigured = false;
       api.get.mockResolvedValue(status('failed'));
       api.list.mockResolvedValue([
@@ -463,7 +463,9 @@ describe('dashboard with several master resumes', () => {
       expect(
         await screen.findByText('dashboard.statusLine:dashboard.status.failed')
       ).toBeInTheDocument();
-      expect(tailorButton()).toBeDisabled();
+      expect(tailorButton()).toBeEnabled();
+      fireEvent.click(tailorButton());
+      expect(api.push).toHaveBeenCalledWith('/tailor');
     });
   });
 

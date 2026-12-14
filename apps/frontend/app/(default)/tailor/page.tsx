@@ -19,6 +19,7 @@ import {
   uploadJobDescriptions,
   previewImproveResume,
   confirmImproveResume,
+  copyResume,
   applyKeywords,
   fetchResumeList,
   toPageFitSettings,
@@ -78,6 +79,7 @@ export default function TailorPage() {
   const previewSourceIdRef = useRef<string | null>(null);
   const [promptOptions, setPromptOptions] = useState<PromptOption[]>([]);
   const [selectedPromptId, setSelectedPromptId] = useState('keywords');
+  const copyMode = selectedPromptId === 'copy';
   const [promptLoading, setPromptLoading] = useState(false);
   const hasUserSelectedPrompt = useRef(false);
   const missingDiffConfirmInFlight = useRef(false);
@@ -431,8 +433,8 @@ export default function TailorPage() {
 
   const handleGenerate = async () => {
     const trimmedDescription = jobDescription.trim();
-    if (!trimmedDescription || !masterResumeId) return;
-    const validationError = getGenerateValidationError(trimmedDescription);
+    if (!masterResumeId || (!copyMode && !trimmedDescription)) return;
+    const validationError = copyMode ? null : getGenerateValidationError(trimmedDescription);
     if (validationError) {
       setError(validationError);
       return;
@@ -444,7 +446,25 @@ export default function TailorPage() {
     setError(null);
     startTimer();
     try {
-      await runGenerate(resumeId, trimmedDescription, token);
+      if (copyMode) {
+        let jobId: string | undefined;
+        if (trimmedDescription) {
+          jobId = await uploadJobDescriptions([trimmedDescription], resumeId);
+          if (!isCurrent(token)) return;
+          incrementJobs();
+        }
+        const copied = await copyResume(resumeId, jobId);
+        if (!isCurrent(token)) return;
+        incrementResumes();
+        if (jobId) incrementImprovements();
+        router.push(`/builder?id=${encodeURIComponent(copied.resume_id)}`);
+      } else {
+        await runGenerate(resumeId, trimmedDescription, token);
+      }
+    } catch (err) {
+      if (!isCurrent(token)) return;
+      console.error(err);
+      setError(t('tailor.copyFailed'));
     } finally {
       if (isCurrent(token)) {
         setIsLoading(false);
@@ -630,14 +650,14 @@ export default function TailorPage() {
 
       <div className="p-6">
         <div className="space-y-3">
-          {agentMode && (
+          {agentMode && !copyMode && (
             <Alert tone="info" title={t('agentPrompt.modeTitle')}>
               {t('agentPrompt.tailorPageMessage')}
             </Alert>
           )}
 
           {/* LLM Not Configured Warning */}
-          {!statusLoading && !isLlmConfigured && !agentMode && (
+          {!copyMode && !statusLoading && !isLlmConfigured && !agentMode && (
             <LlmSetupAlert
               titleKey="tailor.setupRequiredTitle"
               messageKey="tailor.noApiKeyMessage"
@@ -677,6 +697,11 @@ export default function TailorPage() {
                     }))
                   : [
                       {
+                        id: 'copy',
+                        label: t('tailor.promptOptions.copy.label'),
+                        description: t('tailor.promptOptions.copy.description'),
+                      },
+                      {
                         id: 'nudge',
                         label: t('tailor.promptOptions.nudge.label'),
                         description: t('tailor.promptOptions.nudge.description'),
@@ -713,38 +738,40 @@ export default function TailorPage() {
             <Alert tone="warning">{t('tailor.heavyWarning')}</Alert>
           </FadePresence>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Dropdown
-              options={TAILOR_PAGE_LIMITS.map((limit) => ({
-                id: String(limit ?? 'none'),
-                label: t(`tailor.length.pageLimitOptions.${limit ?? 'none'}`),
-              }))}
-              value={String(tailorLength.maxPages ?? 'none')}
-              onChange={(value) =>
-                updateTailorLength({
-                  maxPages: (value === 'none' ? null : Number(value)) as TailorPageLimit,
-                })
-              }
-              label={t('tailor.length.pageLimitLabel')}
-              description={t('tailor.length.pageLimitDescription')}
-              disabled={isLoading}
-            />
-            <Dropdown
-              options={TAILOR_BULLET_CAPS.map((cap) => ({
-                id: String(cap ?? 'all'),
-                label: t(`tailor.length.bulletOptions.${cap ?? 'all'}`),
-              }))}
-              value={String(tailorLength.maxBulletsPerEntry ?? 'all')}
-              onChange={(value) =>
-                updateTailorLength({
-                  maxBulletsPerEntry: (value === 'all' ? null : Number(value)) as TailorBulletCap,
-                })
-              }
-              label={t('tailor.length.bulletsLabel')}
-              description={t('tailor.length.bulletsDescription')}
-              disabled={isLoading}
-            />
-          </div>
+          {!copyMode && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Dropdown
+                options={TAILOR_PAGE_LIMITS.map((limit) => ({
+                  id: String(limit ?? 'none'),
+                  label: t(`tailor.length.pageLimitOptions.${limit ?? 'none'}`),
+                }))}
+                value={String(tailorLength.maxPages ?? 'none')}
+                onChange={(value) =>
+                  updateTailorLength({
+                    maxPages: (value === 'none' ? null : Number(value)) as TailorPageLimit,
+                  })
+                }
+                label={t('tailor.length.pageLimitLabel')}
+                description={t('tailor.length.pageLimitDescription')}
+                disabled={isLoading}
+              />
+              <Dropdown
+                options={TAILOR_BULLET_CAPS.map((cap) => ({
+                  id: String(cap ?? 'all'),
+                  label: t(`tailor.length.bulletOptions.${cap ?? 'all'}`),
+                }))}
+                value={String(tailorLength.maxBulletsPerEntry ?? 'all')}
+                onChange={(value) =>
+                  updateTailorLength({
+                    maxBulletsPerEntry: (value === 'all' ? null : Number(value)) as TailorBulletCap,
+                  })
+                }
+                label={t('tailor.length.bulletsLabel')}
+                description={t('tailor.length.bulletsDescription')}
+                disabled={isLoading}
+              />
+            </div>
+          )}
 
           <div className="space-y-2">
             <Label htmlFor="job-description">{t('tailor.pasteJobDescription')}</Label>
@@ -764,7 +791,7 @@ export default function TailorPage() {
               </div>
             </div>
             <p id="job-description-hint" className="text-sm text-ink-soft">
-              {t('tailor.jobDescriptionHint')}
+              {t(copyMode ? 'tailor.copyJobDescriptionHint' : 'tailor.jobDescriptionHint')}
             </p>
           </div>
 
@@ -774,13 +801,12 @@ export default function TailorPage() {
 
           <Button
             size="lg"
-            onClick={agentMode ? () => setShowAgentPrompt(true) : handleGenerate}
+            onClick={agentMode && !copyMode ? () => setShowAgentPrompt(true) : handleGenerate}
             disabled={
               isLoading ||
-              statusLoading ||
-              !jobDescription.trim() ||
-              !(isLlmConfigured || agentMode) ||
-              !masterResumeId
+              !masterResumeId ||
+              (!copyMode &&
+                (statusLoading || !jobDescription.trim() || !(isLlmConfigured || agentMode)))
             }
             className="w-full"
           >
@@ -790,6 +816,8 @@ export default function TailorPage() {
                 {t('common.processing')}
                 {elapsed > 0 && <span className="text-xs tabular-nums">{elapsed}s</span>}
               </>
+            ) : copyMode ? (
+              t('tailor.createCopy')
             ) : statusLoading ? (
               <>
                 <SpinnerGap className="w-5 h-5 animate-spin" />

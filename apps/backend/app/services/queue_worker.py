@@ -16,22 +16,28 @@ from app.database import DatabaseBusyError, db
 
 logger = logging.getLogger(__name__)
 
-# A company name after "at" / "@" is 2-40 characters of this set.
-_COMPANY_AFTER_AT_RE = re.compile(r"[A-Za-z0-9&.\s]{2,40}")
+_ROLE_LABEL_RE = re.compile(
+    r"^(?:job\s+title|role|position|title|jobtitel|stelle|funktion)\s*[:\-]\s*(\S.*)$",
+    re.IGNORECASE,
+)
+_COMPANY_LABEL_RE = re.compile(
+    r"^(?:company|organization|employer|client|firma|unternehmen|arbeitgeber)\s*[:\-]\s*(\S.*)$",
+    re.IGNORECASE,
+)
+_COMPANY_NAME_RE = re.compile(r"[\w&.’'() \-]{2,40}")
 
 
 def _split_role_at_company(line: str) -> tuple[str, str] | None:
-    """Split "Role at Company" / "Role @ Company" in linear time.
+    """Split headings such as "Role at Company" or "Stelle bei Firma".
 
-    A single backtracking regex over a user-pasted line is quadratic on long
-    whitespace runs. The company is at most 40 characters, so "at" must be one
-    of the last 21 whitespace-separated tokens; only those are tried.
+    The company is at most 40 characters, so only the last 21 tokens could
+    contain the separator. Tokenizing once avoids backtracking over long inputs.
     """
     tokens = line.split()
     for i in range(max(1, len(tokens) - 21), len(tokens) - 1):
-        if tokens[i].lower() in ("at", "@"):
+        if tokens[i].lower() in ("at", "@", "bei"):
             company = " ".join(tokens[i + 1 :])
-            if _COMPANY_AFTER_AT_RE.fullmatch(company):
+            if _COMPANY_NAME_RE.fullmatch(company):
                 return " ".join(tokens[:i]), company
     return None
 
@@ -57,21 +63,13 @@ def extract_job_details(text: str) -> dict[str, str]:
     for line in lines[:25]:
         # Role / Position / Title
         if not details["role"]:
-            m_role = re.search(
-                r"^(?:job\s+title|role|position|title)\s*[:\-]\s*(\S.*)$",
-                line,
-                re.IGNORECASE,
-            )
+            m_role = _ROLE_LABEL_RE.match(line)
             if m_role:
                 details["role"] = m_role.group(1).strip()
 
         # Company / Organization / Client
         if not details["company"]:
-            m_comp = re.search(
-                r"^(?:company|organization|employer|client)\s*[:\-]\s*(\S.*)$",
-                line,
-                re.IGNORECASE,
-            )
+            m_comp = _COMPANY_LABEL_RE.match(line)
             if m_comp:
                 details["company"] = m_comp.group(1).strip()
 
@@ -98,6 +96,7 @@ def extract_job_details(text: str) -> dict[str, str]:
             # A short title-like line; skip section headers and the company name itself.
             if (
                 len(line) < 70
+                and not _COMPANY_LABEL_RE.match(line)
                 and not any(
                     w in line.lower()
                     for w in ["about us", "overview", "description", "welcome"]
@@ -304,7 +303,9 @@ class QueueManager:
                 return saved
         else:
             job = await db.create_job(
-                content=item["job_description"], resume_id=item["resume_id"]
+                content=item["job_description"],
+                resume_id=item["resume_id"],
+                metadata={key: item[key] for key in ("role", "company") if item.get(key)},
             )
             job_id = job["job_id"]
             await db.update_queue_item(item["item_id"], {"job_id": job_id})

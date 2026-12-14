@@ -261,6 +261,11 @@ export default function SettingsPage() {
   const fallbackPromptOptions = useMemo<PromptOption[]>(
     () => [
       {
+        id: 'copy',
+        label: t('tailor.promptOptions.copy.label'),
+        description: t('tailor.promptOptions.copy.description'),
+      },
+      {
         id: 'nudge',
         label: t('tailor.promptOptions.nudge.label'),
         description: t('tailor.promptOptions.nudge.description'),
@@ -280,6 +285,10 @@ export default function SettingsPage() {
   );
   const promptOptionOverrides = useMemo<Record<string, { label: string; description: string }>>(
     () => ({
+      copy: {
+        label: t('tailor.promptOptions.copy.label'),
+        description: t('tailor.promptOptions.copy.description'),
+      },
       nudge: {
         label: t('tailor.promptOptions.nudge.label'),
         description: t('tailor.promptOptions.nudge.description'),

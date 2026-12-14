@@ -544,6 +544,18 @@ export async function duplicateResume(resumeId: string): Promise<DuplicateResume
   return res.json();
 }
 
+/** Creates an editable CV copy, with an optional job link. */
+export async function copyResume(
+  resumeId: string,
+  jobId?: string
+): Promise<DuplicateResumeResponse> {
+  const id = encodeURIComponent(normalizeResumeId(resumeId));
+  const query = jobId ? `?${new URLSearchParams({ job_id: jobId })}` : '';
+  const response = await apiPost(`/resumes/${id}/copy${query}`, {});
+  if (!response.ok) throw new Error(`Resume copy failed with status ${response.status}`);
+  return response.json();
+}
+
 /** Downloads cover letter as PDF */
 export function getCoverLetterPdfUrl(
   resumeId: string,

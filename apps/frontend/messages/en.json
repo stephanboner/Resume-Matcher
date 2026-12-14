@@ -775,7 +775,14 @@
     "jobDescriptionPlaceholder": "Paste the job description here...",
     "promptLabel": "Tailoring intensity",
     "promptDescription": "Choose how strongly to align your resume to the job description.",
+    "createCopy": "Create Copy",
+    "copyJobDescriptionHint": "Optional. Add a job description to link it to the copy.",
+    "copyFailed": "Could not create the resume copy. Please try again.",
     "promptOptions": {
+      "copy": {
+        "label": "Copy",
+        "description": "Make an editable copy with all bullets, without AI."
+      },
       "nudge": {
         "label": "Light nudge",
         "description": "Minimal edits to better align existing experience."

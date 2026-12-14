@@ -7,6 +7,8 @@ const api = vi.hoisted(() => ({
   upload: vi.fn(),
   preview: vi.fn(),
   confirm: vi.fn(),
+  copy: vi.fn(),
+  llmConfigured: true,
   list: vi.fn(),
   push: vi.fn(),
   back: vi.fn(),
@@ -23,6 +25,7 @@ vi.mock('@/lib/api/resume', () => ({
   uploadJobDescriptions: api.upload,
   previewImproveResume: api.preview,
   confirmImproveResume: api.confirm,
+  copyResume: api.copy,
   fetchResumeList: api.list,
   toPageFitSettings: () => ({}),
 }));
@@ -34,7 +37,7 @@ vi.mock('@/components/common/resume_previewer_context', () => ({
 }));
 vi.mock('@/lib/context/status-cache', () => ({
   useStatusCache: () => ({
-    status: { llm_configured: true },
+    status: { llm_configured: api.llmConfigured },
     isLoading: false,
     incrementJobs: api.jobs,
     incrementImprovements: api.improvements,
@@ -93,6 +96,7 @@ const confirmed = {
 
 beforeEach(() => {
   vi.resetAllMocks();
+  api.llmConfigured = true;
   localStorage.clear();
   localStorage.setItem('master_resume_id', 'master');
   api.list.mockResolvedValue([
@@ -121,6 +125,24 @@ async function generate() {
 }
 
 describe('actual tailor page transaction boundaries', () => {
+  it('opens a copy in the Builder without a job description or AI provider', async () => {
+    api.llmConfigured = false;
+    api.copy.mockResolvedValue({ resume_id: 'copied' });
+    render(<TailorPage />);
+    await act(async () => {});
+
+    fireEvent.click(screen.getByRole('button', { name: /^tailor\.promptLabel\b/ }));
+    fireEvent.click(screen.getByRole('option', { name: /tailor\.promptOptions\.copy\.label/ }));
+    expect(screen.queryByRole('button', { name: /^tailor\.length\.pageLimitLabel\b/ })).toBeNull();
+    await act(async () => screen.getByRole('button', { name: 'tailor.createCopy' }).click());
+
+    expect(api.copy).toHaveBeenCalledWith('master', undefined);
+    expect(api.upload).not.toHaveBeenCalled();
+    expect(api.preview).not.toHaveBeenCalled();
+    expect(api.confirm).not.toHaveBeenCalled();
+    expect(api.push).toHaveBeenLastCalledWith('/builder?id=copied');
+  });
+
   it('clears the missing-diff confirmation state after successful save', async () => {
     api.preview.mockResolvedValue({ ...preview, data: { ...preview.data, diff_summary: null } });
     render(<TailorPage />);

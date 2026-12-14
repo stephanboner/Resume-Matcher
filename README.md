@@ -143,6 +143,8 @@ You can follow me on:
 
 Paste in a job description and get AI-powered resume tailored for that specific role.
 
+Choose **Copy** under **Tailoring intensity** to open a copy of the master resume in the Builder. Copy keeps all bullets and formatting, and you can edit or remove bullets manually. With a linked job, the copy is named after the role and company when those details are available. A job description is optional.
+
 You can:
 
 - Modify suggested content

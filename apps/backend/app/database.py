@@ -1176,12 +1176,12 @@ class Database:
         *,
         request_id: str,
         original_resume_id: str,
-        job_id: str,
+        job_id: str | None,
         resume_fields: dict[str, Any],
         improvements: list[dict[str, Any]],
         ats_score: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
-        """Commit a direct tailoring result and its required relation together."""
+        """Commit the resume, its photo and any job relation together."""
         row = self._new_resume(**resume_fields)
         async with self._write_session() as session:
             session.add(row)
@@ -1193,17 +1193,18 @@ class Database:
                     row.processed_data, self._photo_metadata(origin.processed_data),
                 )
                 session.add(self._copy_photo_row(source_photo, row.resume_id))
-            session.add(
-                Improvement(
-                    request_id=request_id,
-                    original_resume_id=original_resume_id,
-                    tailored_resume_id=row.resume_id,
-                    job_id=job_id,
-                    improvements=copy.deepcopy(improvements),
-                    ats_score=copy.deepcopy(ats_score),
-                    created_at=_now(),
+            if job_id is not None:
+                session.add(
+                    Improvement(
+                        request_id=request_id,
+                        original_resume_id=original_resume_id,
+                        tailored_resume_id=row.resume_id,
+                        job_id=job_id,
+                        improvements=copy.deepcopy(improvements),
+                        ats_score=copy.deepcopy(ats_score),
+                        created_at=_now(),
+                    )
                 )
-            )
             await session.commit()
         return self._resume_to_dict(row)
 

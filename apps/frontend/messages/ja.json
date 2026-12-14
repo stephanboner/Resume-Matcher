@@ -775,7 +775,14 @@
     "jobDescriptionPlaceholder": "求人内容をここに貼り付けてください...",
     "promptLabel": "調整の強さ",
     "promptDescription": "求人情報にどの程度合わせるかを選択してください。",
+    "createCopy": "コピーを作成",
+    "copyJobDescriptionHint": "任意。求人情報を追加するとコピーに関連付けられます。",
+    "copyFailed": "履歴書のコピーを作成できませんでした。もう一度お試しください。",
     "promptOptions": {
+      "copy": {
+        "label": "Copy",
+        "description": "AIを使わず、すべての箇条書きを含む編集可能なコピーを作成します。"
+      },
       "nudge": {
         "label": "軽く調整",
         "description": "既存の経験に合わせて最小限の修正。"

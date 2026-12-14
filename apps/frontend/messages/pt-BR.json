@@ -775,7 +775,14 @@
     "jobDescriptionPlaceholder": "Cole a descrição da vaga aqui...",
     "promptLabel": "Intensidade de personalização",
     "promptDescription": "Escolha o quanto alinhar seu currículo à descrição da vaga.",
+    "createCopy": "Criar cópia",
+    "copyJobDescriptionHint": "Opcional. Adicione a descrição da vaga para vinculá-la à cópia.",
+    "copyFailed": "Não foi possível criar a cópia do currículo. Tente novamente.",
     "promptOptions": {
+      "copy": {
+        "label": "Copy",
+        "description": "Crie uma cópia editável com todos os tópicos, sem usar IA."
+      },
       "nudge": {
         "label": "Ajuste leve",
         "description": "Edições mínimas para melhor alinhar a experiência existente."
