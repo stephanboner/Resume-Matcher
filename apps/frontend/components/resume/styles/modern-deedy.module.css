@@ -14,7 +14,7 @@
   width: 100%;
   /* The original sets 11pt text on tight leading: a touch tighter than the shared default. */
   line-height: calc(var(--line-height) * 0.92);
-  --deedy-heading: #9a9fa6;
+  --deedy-heading: #6b7280;
   --deedy-meta: #4b5563;
 }
 
