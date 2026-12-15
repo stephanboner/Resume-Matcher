@@ -14,7 +14,7 @@
   width: 100%;
   /* The original sets 11pt text on tight leading: a touch tighter than the shared default. */
   line-height: calc(var(--line-height) * 0.92);
-  --deedy-heading: #9a9fa6;
+  --deedy-heading: #6b7280;
   --deedy-meta: #4b5563;
 }
 
@@ -30,6 +30,16 @@
 .header {
   text-align: center;
   margin-bottom: var(--section-gap);
+}
+
+/* Photo stays a separate absolute overlay. Text and the following sections retain
+   the exact same vertical spacing and full available width as the no-photo resume. */
+.headerWithPhoto {
+  text-align: left;
+}
+
+.headerWithPhoto .contactRow {
+  justify-content: flex-start;
 }
 
 .name {
@@ -74,13 +84,13 @@
   align-self: center;
 }
 
-/* Light grey uppercase heading, no rule. */
+/* Light grey heading, no rule. */
 .sectionTitle {
   font-family: var(--header-font);
   font-size: calc(var(--font-size-base) * var(--section-header-scale) * 1.25);
   font-weight: 300;
   line-height: 1.2;
-  text-transform: uppercase;
+  text-transform: none;
   letter-spacing: 0.01em;
   color: var(--deedy-heading);
   margin-bottom: var(--item-gap);
@@ -114,7 +124,7 @@
 
 .entryName {
   font-weight: 700;
-  text-transform: uppercase;
+  text-transform: none;
   color: var(--resume-text-primary);
 }
 
@@ -123,13 +133,9 @@
   color: var(--resume-text-primary);
 }
 
-/*
-  Small caps are faked with uppercase at a smaller size. font-variant: small-caps (or smcp)
-  can reach the PDF text layer as private-use glyphs ("Snior Softwar Enginr"), so an ATS
-  would misread the role and institution.
-*/
+/* Preserve natural casing and avoid small-caps glyphs in the PDF text layer. */
 .smallCaps {
-  text-transform: uppercase;
+  text-transform: none;
   font-size: 0.82em;
   letter-spacing: 0.02em;
   color: var(--resume-text-primary);

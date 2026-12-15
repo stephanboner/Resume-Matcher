@@ -27,6 +27,7 @@ interface ResumeModernDeedyProps {
   data: ResumeData;
   showContactIcons?: boolean;
   additionalSectionLabels?: Partial<AdditionalSectionLabels>;
+  hasProfilePhoto?: boolean;
 }
 
 type PointStyles = ('bullet' | 'plain')[];
@@ -46,8 +47,8 @@ const joinMeta = (...parts: (string | undefined)[]) => parts.filter(Boolean).joi
  * Modern Deedy
  *
  * Dense one-page, single-column layout set in Lato: a centred regular-weight name over a
- * single " | " separated contact line, light grey uppercase section headings with no
- * rule, and compact one-line entry headers (bold caps name, small uppercase role, right-aligned
+ * single " | " separated contact line, grey section headings with no
+ * rule, and compact one-line entry headers (bold primary label, smaller secondary label, right-aligned
  * place and dates). Everything is real DOM text, so the PDF text layer reads in order.
  *
  * Section order: Determined by sectionMeta ordering.
@@ -57,6 +58,7 @@ export const ResumeModernDeedy: React.FC<ResumeModernDeedyProps> = ({
   showContactIcons = false,
   additionalSectionLabels,
   earlierExperienceLabel,
+  hasProfilePhoto = false,
 }) => {
   const { personalInfo, summary, workExperience, education, personalProjects, additional } = data;
 
@@ -112,7 +114,7 @@ export const ResumeModernDeedy: React.FC<ResumeModernDeedyProps> = ({
     />
   );
 
-  /** COMPANY | Role on the left; "Place | Dates" on the right. */
+  /** Primary | Secondary on the left; "Place | Dates" on the right. */
   const renderEntryHeader = (
     primary?: string,
     secondary?: string,
@@ -174,7 +176,7 @@ export const ResumeModernDeedy: React.FC<ResumeModernDeedyProps> = ({
                   {...resumeItem(exp.description)}
                   className={baseStyles['resume-item']}
                 >
-                  {renderEntryHeader(exp.company, exp.title, exp.location, exp.years)}
+                  {renderEntryHeader(exp.title || exp.company, exp.title ? exp.company : undefined, exp.location, exp.years)}
                   {renderBullets(exp.description, exp.descriptionStyles)}
                 </div>
               ))}
@@ -279,7 +281,7 @@ export const ResumeModernDeedy: React.FC<ResumeModernDeedyProps> = ({
   return (
     <div className={styles.container}>
       {personalInfo && (
-        <header className={styles.header}>
+        <header className={hasProfilePhoto ? `${styles.header} ${styles.headerWithPhoto}` : styles.header}>
           {personalInfo.name && <h1 className={styles.name}>{personalInfo.name}</h1>}
           {personalInfo.title && <div className={styles.tagline}>{personalInfo.title}</div>}
           {contactItems.length > 0 && (

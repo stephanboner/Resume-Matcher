@@ -122,7 +122,7 @@ describe('AgentPromptDialog', () => {
 });
 
 describe('dashboard in agent mode', () => {
-  it('drops the API key alert and hands tailoring to the agent', async () => {
+  it('opens the mode picker without showing an API key alert', async () => {
     state.list.mockResolvedValue([master]);
     render(<DashboardPage />);
 
@@ -131,8 +131,7 @@ describe('dashboard in agent mode', () => {
     expect(screen.queryByText('dashboard.llmNotConfiguredTitle')).toBeNull();
 
     fireEvent.click(create);
-    expect(screen.getByRole('dialog', { name: 'agentPrompt.tailor.title' })).toBeInTheDocument();
-    expect(state.push).not.toHaveBeenCalled();
+    expect(state.push).toHaveBeenCalledWith('/tailor');
   });
 
   it('asks the agent to create the master resume instead of showing setup required', async () => {

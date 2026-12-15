@@ -70,6 +70,7 @@ export default function QueuePage() {
   // Prompt options
   const [promptOptions, setPromptOptions] = useState<PromptOption[]>([]);
   const [selectedPromptId, setSelectedPromptId] = useState('keywords');
+  const copyMode = selectedPromptId === 'copy';
   const [promptLoading, setPromptLoading] = useState(true);
   const hasUserSelectedPrompt = useRef(false);
 
@@ -334,7 +335,8 @@ export default function QueuePage() {
     }
   };
 
-  const formDisabled = isAddingToQueue || !(isLlmConfigured || agentMode) || !selectedResumeId;
+  const formDisabled =
+    isAddingToQueue || !(isLlmConfigured || agentMode || copyMode) || !selectedResumeId;
 
   return (
     <PageFrame>
@@ -349,13 +351,13 @@ export default function QueuePage() {
         <section className="space-y-4">
           <PanelHeader tone="input" title={t('queue.form.title')} />
 
-          {agentMode && (
+          {agentMode && !copyMode && (
             <Alert tone="info" title={t('agentPrompt.modeTitle')}>
               {t('agentPrompt.queuePageMessage')}
             </Alert>
           )}
 
-          {!statusLoading && !isLlmConfigured && !agentMode && (
+          {!copyMode && !statusLoading && !isLlmConfigured && !agentMode && (
             <LlmSetupAlert
               titleKey="tailor.setupRequiredTitle"
               messageKey="tailor.noApiKeyMessage"
@@ -488,7 +490,7 @@ export default function QueuePage() {
           <Button
             size="lg"
             className="w-full"
-            onClick={agentMode ? () => setShowAgentPrompt(true) : handleAddToQueue}
+            onClick={agentMode && !copyMode ? () => setShowAgentPrompt(true) : handleAddToQueue}
             disabled={formDisabled || !jobDescriptionInput.trim()}
           >
             {isAddingToQueue ? (
@@ -496,6 +498,8 @@ export default function QueuePage() {
                 <SpinnerGap className="animate-spin" aria-hidden="true" />
                 {t('queue.form.adding')}
               </>
+            ) : copyMode ? (
+              t('queue.form.submit')
             ) : statusLoading ? (
               <>
                 <SpinnerGap className="animate-spin" aria-hidden="true" />

@@ -127,14 +127,13 @@ export default function DashboardPage() {
   // Check if LLM is configured (API key is set)
   const isLlmConfigured = !statusLoading && systemStatus?.llm_configured;
   // Agent mode: the user's coding agent creates and tailors resumes, so the
-  // create tiles show a prompt for it instead of calling the app's AI.
+  // create flows show a prompt for it instead of calling the app's AI.
   const agentMode = !statusLoading && Boolean(systemStatus?.agent_mode);
 
   // Any ready master can be tailored (the tailor page picks the default, else the
   // stored id, else the first ready one), so a failed default must not block the rest.
   const hasReadyMaster =
     processingStatus === 'ready' || otherMasters.some((r) => r.processing_status === 'ready');
-  const isTailorEnabled = Boolean(masterResumeId) && hasReadyMaster && isLlmConfigured;
 
   const formatEditedDate = (value: string) =>
     formatDate(value, locale, { month: 'short', day: '2-digit', year: 'numeric' }) ||
@@ -894,8 +893,8 @@ export default function DashboardPage() {
               <Button
                 type="button"
                 className="size-20"
-                onClick={() => (agentMode ? setAgentTask('tailor') : router.push('/tailor'))}
-                disabled={agentMode ? !masterResumeId || !hasReadyMaster : !isTailorEnabled}
+                onClick={() => router.push('/tailor')}
+                disabled={!masterResumeId || !hasReadyMaster}
                 aria-label={t('dashboard.createResume')}
                 title={t('dashboard.createResume')}
               >

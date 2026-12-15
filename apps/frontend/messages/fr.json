@@ -775,7 +775,14 @@
     "jobDescriptionPlaceholder": "Collez la fiche de poste ici...",
     "promptLabel": "Intensité de personnalisation",
     "promptDescription": "Choisissez dans quelle mesure aligner votre CV sur la fiche de poste.",
+    "createCopy": "Créer une copie",
+    "copyJobDescriptionHint": "Facultatif. Ajoutez une offre d’emploi pour la lier à la copie.",
+    "copyFailed": "Impossible de créer la copie du CV. Réessayez.",
     "promptOptions": {
+      "copy": {
+        "label": "Copy",
+        "description": "Crée une copie modifiable avec toutes les puces, sans IA."
+      },
       "nudge": {
         "label": "Ajustement léger",
         "description": "Modifications minimales pour mieux aligner l'expérience existante."
@@ -1237,6 +1244,45 @@
     "zoomOut": "Zoom arrière"
   },
   "resume": {
+    "photo": {
+      "label": "Photo de profil",
+      "add": "Ajouter une photo",
+      "edit": "Modifier",
+      "editAction": "Modifier la photo",
+      "replace": "Remplacer",
+      "remove": "Supprimer",
+      "removeConfirm": "Supprimer cette photo de profil ? L’image d’origine et les réglages de recadrage seront effacés.",
+      "helper": "JPG, PNG ou WebP jusqu’à 8 Mo",
+      "dialogTitle": "Modifier la photo de profil",
+      "dialogDescription": "Faites glisser le cadre pour le déplacer, puis ses bords ou ses coins pour le redimensionner.",
+      "moveCrop": "Déplacer la zone de recadrage",
+      "cropHandles": {
+        "n": "Redimensionner depuis le haut",
+        "s": "Redimensionner depuis le bas",
+        "e": "Redimensionner depuis la droite",
+        "w": "Redimensionner depuis la gauche",
+        "nw": "Redimensionner depuis le coin supérieur gauche",
+        "ne": "Redimensionner depuis le coin supérieur droit",
+        "sw": "Redimensionner depuis le coin inférieur gauche",
+        "se": "Redimensionner depuis le coin inférieur droit"
+      },
+      "size": "Taille d’affichage",
+      "reset": "Réinitialiser",
+      "applying": "Application…",
+      "alt": "Photo de profil de {name}",
+      "profilePhoto": "photo de profil",
+      "errors": {
+        "format": "Choisissez une image JPG, PNG ou WebP.",
+        "size": "L’image doit faire 8 Mo ou moins.",
+        "corrupt": "L’image n’a pas pu être lue. Choisissez un autre fichier.",
+        "dimensions": "Les dimensions de l’image sont trop grandes.",
+        "upload": "La photo n’a pas pu être téléversée. Réessayez.",
+        "save": "La photo n’a pas pu être enregistrée. Réessayez.",
+        "saveRequired": "Enregistrez le CV avant d’ajouter une photo."
+      },
+      "show": "Afficher la photo",
+      "hide": "Masquer la photo"
+    },
     "personalInfo": {
       "name": "Nom complet",
       "title": "Intitulé du poste",

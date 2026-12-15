@@ -370,6 +370,11 @@ Output in this JSON format:
 
 IMPROVE_PROMPT_OPTIONS = [
     {
+        "id": "copy",
+        "label": "Copy",
+        "description": "Make an editable copy with all bullets, without AI.",
+    },
+    {
         "id": "nudge",
         "label": "Light nudge",
         "description": "Minimal edits to better align existing experience.",

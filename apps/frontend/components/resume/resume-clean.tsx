@@ -26,7 +26,7 @@ interface ResumeCleanProps {
  * Clean Resume Template
  *
  * Minimal modern sans layout: centered light-weight name, a single pipe-separated
- * contact line, large understated gray UPPERCASE section headers with a thin rule,
+ * contact line, large understated gray section headers with a thin rule,
  * and single-line entries (COMPANY | Role on the left, Location | Dates on the right).
  *
  * Single-typeface design: all text inherits `--body-font` (sans by default), so the

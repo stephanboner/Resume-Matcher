@@ -775,7 +775,14 @@
     "jobDescriptionPlaceholder": "채용 공고를 여기에 붙여넣으세요...",
     "promptLabel": "맞춤화 강도",
     "promptDescription": "이력서를 채용 공고에 얼마나 강하게 맞출지 선택하세요.",
+    "createCopy": "사본 만들기",
+    "copyJobDescriptionHint": "선택 사항입니다. 채용 공고를 추가하면 사본에 연결됩니다.",
+    "copyFailed": "이력서 사본을 만들 수 없습니다. 다시 시도해 주세요.",
     "promptOptions": {
+      "copy": {
+        "label": "Copy",
+        "description": "AI를 사용하지 않고 모든 글머리표를 포함한 편집 가능한 사본을 만듭니다."
+      },
       "nudge": {
         "label": "약하게 조정",
         "description": "기존 경력을 더 잘 맞추도록 최소한으로 수정합니다."
@@ -1272,6 +1279,45 @@
       "languages": "언어:",
       "certifications": "자격증:",
       "awards": "수상 내역:"
+    },
+    "photo": {
+      "label": "Profile Photo",
+      "add": "Add photo",
+      "edit": "Edit",
+      "editAction": "Edit photo",
+      "replace": "Replace",
+      "remove": "Remove",
+      "removeConfirm": "Remove this profile photo? The original image and crop settings will be deleted.",
+      "helper": "JPG, PNG, or WebP up to 8 MB",
+      "dialogTitle": "Edit Profile Photo",
+      "dialogDescription": "Drag the crop box to move it. Drag edges or corners to resize it.",
+      "moveCrop": "Move crop area",
+      "cropHandles": {
+        "n": "Resize crop from top",
+        "s": "Resize crop from bottom",
+        "e": "Resize crop from right",
+        "w": "Resize crop from left",
+        "nw": "Resize crop from top left",
+        "ne": "Resize crop from top right",
+        "sw": "Resize crop from bottom left",
+        "se": "Resize crop from bottom right"
+      },
+      "size": "Display size",
+      "reset": "Reset",
+      "applying": "Applying…",
+      "alt": "{name} profile photo",
+      "profilePhoto": "profile photo",
+      "errors": {
+        "format": "Choose a JPG, PNG, or WebP image.",
+        "size": "The image must be 8 MB or smaller.",
+        "corrupt": "The image could not be read. Choose a different file.",
+        "dimensions": "The image dimensions are too large.",
+        "upload": "The photo could not be uploaded. Please try again.",
+        "save": "The photo could not be saved. Please try again.",
+        "saveRequired": "Save the resume before adding a photo."
+      },
+      "show": "사진 표시",
+      "hide": "사진 숨기기"
     }
   },
   "coverLetter": {
